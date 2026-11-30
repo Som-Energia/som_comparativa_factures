@@ -406,7 +406,9 @@ button {
   font-size: var(--som-text-body-s-font-size);
   font-weight: var(--som-font-weight-regular);
   cursor: pointer;
-  transition: background-color var(--transition-button), border-color var(--transition-button);
+  transition:
+    background-color var(--transition-button),
+    border-color var(--transition-button);
 }
 
 button:hover:not(:disabled) {
