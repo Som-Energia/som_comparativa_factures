@@ -161,6 +161,20 @@ Per defecte el frontend apunta a `http://localhost:5000/api`.
 
 ## Publicacio de plantilles
 
+### Optimitzar els PDF mestres
+
+L’script redueix el pes dels quatre PDF mestres per facilitar-ne l’enviament per correu i desa els resultats a `assets/reference/`.
+
+Requereix Ghostscript. Només cal executar-lo quan s’actualitzin els originals, des de l’arrel del repositori:
+
+```bash
+python3 scripts/optimize-reference-pdfs.py
+```
+
+Els informes reutilitzen els mestres optimitzats; l’script no s’executa en producció.
+
+### Publicar i revertir versions
+
 La plantilla productiva es la versio indicada per `published.json`. Per publicar una versio, el backend valida tot el bundle abans d'actualitzar aquest punter de manera atomica:
 
 ```bash

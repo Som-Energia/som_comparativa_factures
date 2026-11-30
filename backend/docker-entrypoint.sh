@@ -28,7 +28,9 @@ fi
 mkdir -p /app/assets/reference
 for reference in /seed-reference/reference/*; do
     target="/app/assets/reference/$(basename "$reference")"
-    if [ ! -f "$target" ]; then
+    # Bundled PDF masters follow the image version, including in existing volumes.
+    # Fonts are seeded only once; editable templates are managed separately above.
+    if [ "${reference##*.}" = "pdf" ] || [ ! -f "$target" ]; then
         cp -a "$reference" "$target"
     fi
 done
