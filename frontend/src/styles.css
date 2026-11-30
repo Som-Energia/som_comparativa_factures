@@ -12,7 +12,6 @@
   /* Mides i moviment */
   --layout-max-width: 1440px;
   --button-height: 2.5rem;
-  --logo-height: 2.5rem;
   --transition-field: 300ms ease-in-out;
   --transition-button: 500ms ease-in-out;
   --transition-tab: 200ms ease-in-out;
@@ -51,7 +50,6 @@ small {
   padding: var(--som-space-8) var(--som-space-5) var(--som-space-10);
 }
 
-.hero-card,
 .form-card,
 .summary-card,
 .editor-panel,
@@ -62,17 +60,149 @@ small {
   box-shadow: none;
 }
 
-.hero-card {
-  padding: var(--som-space-6);
-  margin-bottom: var(--som-space-6);
+.admin-header {
+  max-width: calc(var(--layout-max-width) - 2 * var(--som-space-5));
+  margin: var(--som-space-3) auto 0;
+  background: var(--som-color-surface);
+  border-radius: var(--som-radius-md);
 }
 
-.brand-logo {
+.admin-header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--som-space-4) var(--som-space-10);
+  min-height: 60px;
+  padding: var(--som-space-3) var(--som-space-4);
+}
+
+.admin-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--som-space-3);
+  min-width: 0;
+}
+
+.admin-brand img {
   display: block;
-  float: right;
-  height: var(--logo-height);
-  width: auto;
-  margin: 0 0 var(--som-space-3) var(--som-space-5);
+  flex-shrink: 0;
+  width: calc(57px + var(--som-space-3) + 1px);
+  padding-inline-end: var(--som-space-3);
+  border-inline-end: 1px solid var(--som-color-border-strong);
+  object-fit: contain;
+}
+
+.admin-title {
+  margin: 0;
+  font-size: var(--som-text-h4-font-size);
+  font-weight: var(--som-text-h4-font-weight);
+  line-height: var(--som-text-h4-line-height);
+  letter-spacing: var(--som-text-h4-letter-spacing);
+}
+
+.admin-version {
+  justify-self: start;
+  padding: var(--som-space-1) var(--som-space-2);
+  border-radius: var(--som-radius-pill);
+  background: var(--som-color-primary);
+  color: var(--som-color-on-primary);
+  font-size: var(--som-text-body-xs-font-size);
+  overflow-wrap: anywhere;
+}
+
+.admin-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--som-space-8);
+}
+
+.admin-nav button {
+  min-height: auto;
+  padding: var(--som-space-1) 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--som-color-text);
+  font-size: var(--som-text-body-m-font-size);
+  white-space: nowrap;
+  transition: border-color var(--transition-tab);
+}
+
+.admin-nav button:hover:not(:disabled),
+.admin-nav button[aria-current="page"] {
+  border-bottom-color: var(--som-color-primary);
+  background: transparent;
+}
+
+.admin-menu-toggle {
+  display: none;
+}
+
+@media (max-width: 1480px) {
+  .admin-header {
+    margin-inline: var(--som-space-5);
+  }
+}
+
+@media (max-width: 900px) {
+  .admin-header-inner {
+    gap: var(--som-space-3);
+  }
+
+  .admin-brand {
+    display: grid;
+    flex: 1;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 var(--som-space-2);
+  }
+
+  .admin-brand img {
+    grid-row: span 2;
+  }
+
+  .admin-version {
+    grid-column: 2;
+  }
+
+  .admin-title {
+    font-size: var(--som-text-body-m-font-size);
+    letter-spacing: normal;
+  }
+
+  .admin-menu-toggle {
+    display: inline-flex;
+    flex-shrink: 0;
+    width: var(--som-space-10);
+    padding: var(--som-space-2);
+    border-radius: var(--som-radius-sm);
+    background: transparent;
+    color: var(--som-color-text);
+  }
+
+  .admin-menu-toggle:hover:not(:disabled) {
+    background: var(--som-color-surface-muted);
+  }
+
+  .admin-menu-toggle svg {
+    width: var(--som-space-6);
+    height: var(--som-space-6);
+  }
+
+  .admin-nav {
+    display: none;
+    flex-basis: 100%;
+    align-items: flex-start;
+    gap: var(--som-space-4);
+    padding-block: var(--som-space-4);
+    border-top: 1px solid var(--som-color-border);
+  }
+
+  .admin-nav[data-open="true"] {
+    display: flex;
+    flex-direction: column;
+  }
 }
 
 .eyebrow {
@@ -83,14 +213,6 @@ small {
   color: var(--som-color-text-muted);
 }
 
-.hero-card h1 {
-  margin: var(--som-space-2) 0 var(--som-space-3);
-  font-size: var(--som-text-h1-font-size);
-  font-weight: var(--som-text-h1-font-weight);
-  letter-spacing: var(--som-text-h1-letter-spacing);
-  line-height: var(--som-text-h1-line-height);
-}
-
 .editor-header-row h2,
 .section-heading-row h2 {
   margin: var(--som-space-2) 0 var(--som-space-3);
@@ -98,18 +220,6 @@ small {
   font-weight: var(--som-text-h3-font-weight);
   letter-spacing: var(--som-text-h3-letter-spacing);
   line-height: var(--som-text-h3-line-height);
-}
-
-.hero-copy {
-  max-width: 760px;
-  margin: 0;
-  font-size: var(--som-font-size-lg);
-}
-
-.screen-switcher {
-  display: flex;
-  gap: var(--som-space-3);
-  margin-top: var(--som-space-5);
 }
 
 .compare-column {
@@ -258,6 +368,10 @@ small {
   gap: var(--som-space-3);
 }
 
+.editor-actions {
+  margin-top: var(--som-space-4);
+}
+
 .editor-toolbar,
 .create-version-row {
   margin-top: var(--som-space-5);
@@ -267,6 +381,14 @@ small {
 .editor-toolbar label,
 .create-version-row label {
   flex: 1;
+}
+
+.create-version-row {
+  margin-bottom: var(--som-space-4);
+}
+
+.create-version-row label {
+  margin-bottom: 0;
 }
 
 label {
@@ -436,17 +558,14 @@ button.tertiary:hover:not(:disabled) {
   background: var(--som-color-surface-sunken);
 }
 
-.screen-switcher button,
 .input-mode-switcher button,
 .editor-tabs button {
   font-size: var(--som-text-body-m-font-size);
   transition: background-color var(--transition-tab);
 }
 
-.screen-switcher button:not(.tertiary),
 .input-mode-switcher button:not(.tertiary),
 .editor-tabs button:not(.tertiary),
-.screen-switcher button:not(.tertiary):hover:not(:disabled),
 .input-mode-switcher button:not(.tertiary):hover:not(:disabled),
 .editor-tabs button:not(.tertiary):hover:not(:disabled) {
   background: var(--som-color-text);
@@ -631,12 +750,6 @@ label:has(.field-issue) input {
 }
 
 @media (max-width: 900px) {
-  .hero-card h1 {
-    font-size: var(--som-text-h2-font-size);
-    letter-spacing: var(--som-text-h2-letter-spacing);
-    line-height: var(--som-text-h2-line-height);
-  }
-
   .two-column-grid,
   .three-column-grid,
   .period-grid {
@@ -644,7 +757,6 @@ label:has(.field-issue) input {
   }
 
   .actions,
-  .screen-switcher,
   .input-mode-switcher,
   .editor-toolbar,
   .create-version-row,

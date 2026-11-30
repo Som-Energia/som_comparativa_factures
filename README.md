@@ -12,19 +12,28 @@ MVP per generar una comparativa de factura amb Som Energia a partir d'un formula
 
 ## Estils del frontend
 
-Els estils segueixen la imatge de [somenergia.coop](https://www.somenergia.coop/). Tota la configuració visual és a `frontend/src/tokens.css`, en dos nivells:
+Els estils segueixen la imatge de [somenergia.coop](https://www.somenergia.coop/) i utilitzen els paquets compartits de Som Energia, declarats a `frontend/package.json`:
 
-- `--som-*`: valors oficials de marca (colors, tipografia i radis). Només canvien si canvia la marca.
-- `--color-*`, `--font-*`, `--radius-*`, `--space-*`...: paper de cada valor a l'aplicació. Són els que consumeix `frontend/src/styles.css`, que no conté colors escrits directament.
+- `@somenergia/design-tokens`: font de veritat dels colors, la tipografia, els radis i els espais. El full `@somenergia/design-tokens/tokens.css` s'importa a `frontend/src/main.jsx` i exposa les variables CSS `--som-*`.
+- `@somenergia/brand`: proporciona la tipografia Outfit, carregada amb `@somenergia/brand/fonts.css` a `frontend/src/main.jsx`, el logo importat a `frontend/src/App.jsx` i el favicon referenciat a `frontend/index.html`. Vite empaqueta aquests recursos amb l'aplicació.
+- `frontend/src/styles.css`: defineix els estils específics dels components i del layout, consumint directament els tokens `--som-*`. Les variables locals es limiten a decisions pròpies de l'aplicació, com l'amplada màxima, els interlineats i les transicions. No hi ha cap fitxer local `tokens.css`.
 
-Per exemple, per fer que el botó principal sigui lila:
+Per exemple, una etiqueta amb el verd clar de marca utilitza:
 
 ```css
---color-button: var(--som-lila);
---color-button-hover: var(--som-background-three);
+.admin-version {
+  background: var(--som-color-primary);
+  color: var(--som-color-on-primary);
+  border-radius: var(--som-radius-pill);
+  padding: var(--som-space-1) var(--som-space-2);
+}
 ```
 
-La tipografia Outfit s'empaqueta amb l'aplicació (`@fontsource-variable/outfit`) i el logo i el favicon són a `frontend/public/`. Els PDF tenen el seu propi tema a `backend/config/pdf_templates/`.
+Per ajustar un component, modifiqueu `frontend/src/styles.css` reutilitzant els tokens disponibles, sense editar `node_modules` ni duplicar la paleta de marca. Actualment, `frontend/index.html` fixa el tema clar amb `data-theme="light"`.
+
+La capçalera segueix el navbar del web corporatiu: barra flotant amb cantonades arrodonides, logo separat del nom de l'aplicació, versió en una etiqueta verda i navegació entre **Comparativa**, **Preus** i **Editor de plantilles**. En pantalles petites, la navegació es desplega amb un botó de menú.
+
+Els PDF tenen el seu propi tema a `backend/config/pdf_templates/`, independent dels estils del frontend.
 
 ## Preparar el correu de la comparativa
 
