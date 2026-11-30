@@ -152,6 +152,15 @@ npm run dev
 
 Per defecte el frontend apunta a `http://localhost:5000/api`.
 
+ESLint i Prettier utilitzen les configuracions compartides de `@somenergia/frontend-config`. Des de `frontend/`:
+
+```bash
+npm run lint          # Comprova el codi amb ESLint
+npm run lint:fix      # Aplica les correccions automàtiques d'ESLint
+npm run format:check  # Comprova el format amb Prettier
+npm run format        # Aplica el format de Prettier
+```
+
 ## Notes de disseny
 
 - El calcul i el render del PDF estan separats.
