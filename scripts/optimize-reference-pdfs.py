@@ -37,11 +37,20 @@ def main():
         for name, original in MASTERS.items():
             source = ROOT / "assets" / original
             output = Path(temporary) / name
+            image_settings = ["-dDownsampleColorImages=false", "-dDownsampleGrayImages=false"]
+            if "-business-" in name:
+                # Reduce oversized artwork/screenshots, keeping low-resolution covers intact.
+                image_settings = [
+                    "-dDownsampleColorImages=true", "-dDownsampleGrayImages=true",
+                    "-dColorImageResolution=200", "-dGrayImageResolution=200",
+                    "-dColorImageDownsampleThreshold=1.5", "-dGrayImageDownsampleThreshold=1.5",
+                    "-dColorImageDownsampleType=/Bicubic", "-dGrayImageDownsampleType=/Bicubic",
+                ]
             subprocess.run([
                 gs, "-q", "-sDEVICE=pdfwrite", "-dCompatibilityLevel=1.7",
                 "-dNOPAUSE", "-dBATCH", "-dSAFER", "-dPreserveAnnots=true",
                 "-dEmbedAllFonts=true", "-dSubsetFonts=true",
-                "-dDownsampleColorImages=false", "-dDownsampleGrayImages=false",
+                *image_settings,
                 "-dDownsampleMonoImages=false", "-dAutoFilterColorImages=true",
                 "-dAutoFilterGrayImages=true", f"-sOutputFile={output}",
                 "-c", DISTILLER_SETTINGS, "-f", str(source),
