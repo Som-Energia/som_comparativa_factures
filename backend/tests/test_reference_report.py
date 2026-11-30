@@ -4,6 +4,7 @@ from unittest.mock import Mock
 
 import fitz
 import pytest
+from PIL import Image, ImageChops, ImageStat
 
 from app import create_app
 from app.config import resolve_comparison_template_bundle
@@ -182,6 +183,49 @@ def test_pdf_audience_preserves_master_pages_and_calculated_amounts(locale, audi
         )
         assert title in text
         assert len(document[2].get_links()) == 2
+
+
+@pytest.mark.parametrize(("locale", "audience", "original_name", "size_limit"), [
+    ("ca", "individual", "CA_PLANTILLA_Domèstic_Simulació_Factura_Som Energia.pdf", 500_000),
+    ("es", "individual", "ES_PLANTILLA_Domèstic_Simulació_Factura_Som Energia.pdf", 500_000),
+    ("ca", "business", "EiE_20_CA_PLANTILLA_Comparativa_Factura_Som_Energia.pdf", 500_000),
+    ("es", "business", "EiE_20_ES_PLANTILLA_Comparativa_Factura_Som_Energia.pdf", 500_000),
+])
+def test_email_pdfs_reduce_size_without_changing_static_layout(locale, audience, original_name, size_limit):
+    response = create_app().test_client().post(
+        "/api/reports/comparison.pdf", json=_payload() | {"locale": locale, "audience": audience}
+    )
+    assert response.status_code == 200
+    assert len(response.data) < size_limit
+    original_path = Path(__file__).resolve().parents[2] / "assets" / original_name
+    with fitz.open(original_path) as original, fitz.open(stream=response.data, filetype="pdf") as generated:
+        assert len(generated) == len(original) == 5
+        for index in (0, 1, 3, 4):
+            before, after = original[index], generated[index]
+            assert before.rect == after.rect
+            assert sorted(link["uri"] for link in before.get_links()) == sorted(
+                link["uri"] for link in after.get_links()
+            )
+            position = lambda image: tuple(round(value, 1) for value in image["bbox"][:2])
+            original_images = sorted(before.get_image_info(), key=position)
+            generated_images = sorted(after.get_image_info(), key=position)
+            assert len(original_images) == len(generated_images)
+            for source, output in zip(original_images, generated_images):
+                assert output["bbox"] == pytest.approx(source["bbox"], abs=0.01)
+                bounds = fitz.Rect(source["bbox"])
+                source_ppi = (72 * source["width"] / bounds.width, 72 * source["height"] / bounds.height)
+                if audience == "business" and min(source_ppi) > 300:
+                    assert 195 <= 72 * output["width"] / bounds.width <= 205
+                    assert 195 <= 72 * output["height"] / bounds.height <= 205
+                else:
+                    # Covers and other images below the threshold keep their resolution.
+                    assert (output["width"], output["height"]) == (source["width"], source["height"])
+            images = []
+            for page in (before, after):
+                pixmap = page.get_pixmap(matrix=fitz.Matrix(2, 2), alpha=False)
+                images.append(Image.frombytes("RGB", (pixmap.width, pixmap.height), pixmap.samples))
+            # Compression may alter pixels, but not the page layout or visual appearance.
+            assert max(ImageStat.Stat(ImageChops.difference(*images)).rms) < 4
 
 
 @pytest.mark.parametrize("audience", [None, [], "company", 1])

@@ -169,18 +169,9 @@ def _reference_pdf_path(locale: str, audience: str = "individual") -> Path:
     if deployed_path.is_file():
         return deployed_path
 
-    # Running the backend directly from the checkout uses the tracked design source.
-    filenames = {
-        "ca": "CA_PLANTILLA_Domèstic_Simulació_Factura_Som Energia.pdf",
-        "es": "ES_PLANTILLA_Domèstic_Simulació_Factura_Som Energia.pdf",
-    }
+    # Local runs use the same precompressed masters shipped in the image.
     checkout_root = Path(__file__).resolve().parents[3]
-    if audience == "business":
-        filenames = {
-            "ca": "EiE_20_CA_PLANTILLA_Comparativa_Factura_Som_Energia.pdf",
-            "es": "EiE_20_ES_PLANTILLA_Comparativa_Factura_Som_Energia.pdf",
-        }
-    checkout_path = checkout_root / "assets" / filenames[locale]
+    checkout_path = checkout_root / "assets" / "reference" / deployed_path.name
     if checkout_path.is_file():
         return checkout_path
 
