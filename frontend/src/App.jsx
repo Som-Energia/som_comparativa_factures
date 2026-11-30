@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import logoUrl from "@somenergia/brand/logos/logo.svg"
 
@@ -69,45 +69,103 @@ const initialTemplateFiles = {
 
 function App() {
   const [screen, setScreen] = useState("compare")
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuToggleRef = useRef(null)
+
+  useEffect(() => {
+    if (!menuOpen) return
+
+    function handleEscape(event) {
+      if (event.key === "Escape") {
+        setMenuOpen(false)
+        menuToggleRef.current?.focus()
+      }
+    }
+
+    document.addEventListener("keydown", handleEscape)
+    return () => document.removeEventListener("keydown", handleEscape)
+  }, [menuOpen])
+
+  function navigate(nextScreen) {
+    setScreen(nextScreen)
+    setMenuOpen(false)
+  }
 
   return (
-    <main className="page-shell">
-      <section className="hero-card">
-        <img className="brand-logo" src={logoUrl} alt="Som Energia" />
-        <p className="eyebrow">MVP comparativa · {appVersion}</p>
-        <h1>Simulacio de factura</h1>
-        <p className="hero-copy">
-          Calcula comparatives i gestiona versions de plantilla PDF sense
-          exposar el shell tècnic.
-        </p>
-        <div className="screen-switcher">
+    <>
+      <header className="admin-header">
+        <div className="admin-header-inner">
+          <div className="admin-brand">
+            <img src={logoUrl} alt="Som Energia" width="57" height="35" />
+            <h1 className="admin-title">Simulació de factura</h1>
+            <data className="admin-version" value={appVersion}>
+              {appVersion.startsWith("v") ? appVersion : `v${appVersion}`}
+            </data>
+          </div>
           <button
+            ref={menuToggleRef}
             type="button"
-            className={screen === "compare" ? "" : "tertiary"}
-            onClick={() => setScreen("compare")}>
-            Comparativa
+            className="admin-menu-toggle"
+            aria-label={
+              menuOpen
+                ? "Tanca el menú de navegació"
+                : "Obre el menú de navegació"
+            }
+            aria-expanded={menuOpen}
+            aria-controls="admin-navigation"
+            onClick={() => setMenuOpen((open) => !open)}>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              aria-hidden="true">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d={
+                  menuOpen
+                    ? "M6 18 18 6M6 6l12 12"
+                    : "M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
+                }
+              />
+            </svg>
           </button>
-          <button
-            type="button"
-            className={screen === "pricing" ? "" : "tertiary"}
-            onClick={() => setScreen("pricing")}>
-            Preus
-          </button>
-          <button
-            type="button"
-            className={screen === "templates" ? "" : "tertiary"}
-            onClick={() => setScreen("templates")}>
-            Editor de plantilles
-          </button>
+          <nav
+            id="admin-navigation"
+            className="admin-nav"
+            aria-label="Navegació principal"
+            data-open={menuOpen}>
+            <button
+              type="button"
+              aria-current={screen === "compare" ? "page" : undefined}
+              onClick={() => navigate("compare")}>
+              Comparativa
+            </button>
+            <button
+              type="button"
+              aria-current={screen === "pricing" ? "page" : undefined}
+              onClick={() => navigate("pricing")}>
+              Preus
+            </button>
+            <button
+              type="button"
+              aria-current={screen === "templates" ? "page" : undefined}
+              onClick={() => navigate("templates")}>
+              Editor de plantilles
+            </button>
+          </nav>
         </div>
-      </section>
+      </header>
 
-      <div hidden={screen !== "compare"}>
-        <CompareScreen />
-      </div>
-      {screen === "templates" && <TemplateEditorScreen />}
-      {screen === "pricing" && <PricingScreen />}
-    </main>
+      <main className="page-shell">
+        <div hidden={screen !== "compare"}>
+          <CompareScreen />
+        </div>
+        {screen === "templates" && <TemplateEditorScreen />}
+        {screen === "pricing" && <PricingScreen />}
+      </main>
+    </>
   )
 }
 
