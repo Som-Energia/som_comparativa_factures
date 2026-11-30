@@ -1,8 +1,11 @@
-import { readFileSync } from 'node:fs'
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import react from "@vitejs/plugin-react"
+import { readFileSync } from "node:fs"
+import { defineConfig } from "vite"
 
-const appVersion = (process.env.APP_VERSION || readFileSync(new URL('../VERSION', import.meta.url), 'utf8')).trim()
+const appVersion = (
+  process.env.APP_VERSION ||
+  readFileSync(new URL("../VERSION", import.meta.url), "utf8")
+).trim()
 
 export default defineConfig({
   plugins: [react()],
@@ -12,7 +15,7 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/api': 'http://localhost:5000',
+      "/api": "http://localhost:5000",
     },
   },
 })
